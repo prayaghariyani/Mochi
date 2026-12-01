@@ -31,6 +31,11 @@ class MemoryError_(MochiError):
     """Raised on local memory/database failures."""
 
 
+class MemoryDisabled(MemoryError_):
+    """Raised when semantic memory (app/memory/semantic_memory.py) is
+    turned off via settings.memory_enabled (MOCHI_MEMORY_ENABLED)."""
+
+
 class ReminderError(MochiError):
     """Raised on reminder creation/scheduling failures."""
 
@@ -45,6 +50,39 @@ class TimerError(MochiError):
 
 class CalendarError(MochiError):
     """Raised on local or Google calendar failures."""
+
+
+class GoogleCalendarNotConfigured(CalendarError):
+    """Raised when Google Calendar is disabled, or its optional client
+    libraries / OAuth client secret aren't set up. Distinct from
+    `GoogleCalendarNotConnected` so callers (chat_engine) can point the
+    user at the right fix - install/enable vs. connect."""
+
+
+class GoogleCalendarNotConnected(CalendarError):
+    """Raised when Google Calendar is enabled and configured, but the
+    user hasn't completed the one-time OAuth consent flow yet (or the
+    stored token was revoked/expired and refresh failed)."""
+
+
+class TaskSyncError(MochiError):
+    """Raised on Google Tasks failures. Distinct from `TaskError`, which
+    covers Mochi's own local task list - this is only for the optional
+    Google Tasks sync integration."""
+
+
+class GoogleTasksNotConfigured(TaskSyncError):
+    """Raised when Google Tasks is disabled, or its optional client
+    libraries / OAuth client secret aren't set up. Distinct from
+    `GoogleTasksNotConnected` so callers (chat_engine) can point the
+    user at the right fix - install/enable vs. connect."""
+
+
+class GoogleTasksNotConnected(TaskSyncError):
+    """Raised when Google Tasks is enabled and configured, but the
+    shared Google sign-in (see app/calendar/google_calendar.py, the
+    same token covers both Calendar and Tasks) hasn't been granted
+    Tasks permission yet."""
 
 
 class ToolValidationError(MochiError):
